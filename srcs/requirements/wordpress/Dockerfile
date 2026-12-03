@@ -1,0 +1,20 @@
+FROM debian:bookworm
+
+RUN apt-get update && apt-get install -y --no-install-recommends \
+        php8.2-fpm php8.2-mysql mariadb-client curl ca-certificates \
+    && rm -rf /var/lib/apt/lists/*
+
+RUN curl -fsSL -o /usr/local/bin/wp \
+        https://raw.githubusercontent.com/wp-cli/builds/gh-pages/phar/wp-cli.phar \
+    && chmod +x /usr/local/bin/wp
+
+# make php-fpm listen on TCP 9000 instead of a unix socket
+RUN sed -i 's|^listen = .*|listen = 9000|' /etc/php/8.2/fpm/pool.d/www.conf \
+    && mkdir -p /run/php /var/www/html
+
+COPY tools/setup.sh /usr/local/bin/setup.sh
+RUN chmod +x /usr/local/bin/setup.sh
+
+WORKDIR /var/www/html
+EXPOSE 9000
+ENTRYPOINT ["setup.sh"]

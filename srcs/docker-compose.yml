@@ -1,3 +1,13 @@
+secrets:
+  db_password:
+    file: ../secrets/db_password.txt
+  db_root_password:
+    file: ../secrets/db_root_password.txt
+  wp_admin_password:
+    file: ../secrets/wp_admin_password.txt
+  wp_user_password:
+    file: ../secrets/wp_user_password.txt
+
 services:
   mariadb:
     build: ./requirements/mariadb
@@ -9,6 +19,9 @@ services:
     networks:
       - inception
     restart: unless-stopped
+    secrets:
+      - db_password
+      - db_root_password
 
   wordpress:
     build: ./requirements/wordpress
@@ -22,6 +35,10 @@ services:
     networks:
       - inception
     restart: unless-stopped
+    secrets:
+      - db_password
+      - wp_admin_password
+      - wp_user_password
 
   nginx:
     build: ./requirements/nginx

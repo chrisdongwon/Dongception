@@ -32,5 +32,20 @@ if ! wp user get "${WP_USER}" --allow-root >/dev/null 2>&1; then
         --user_pass="${WP_USER_PASSWORD}" --role=author --allow-root
 fi
 
+# wait for redis
+until (echo > /dev/tcp/redis/6379) 2>/dev/null; do
+    echo "waiting for redis..."
+    sleep 1
+done
+
+if ! wp plugin is-installed redis-cache --allow-root; then
+    wp plugin install redis-cache --activate --allow-root
+    wp config set WP_REDIS_HOST redis --allow-root
+    wp config set WP_REDIS_PORT 6379 --raw --allow-root
+    wp config set WP_CACHE true --raw --allow-root
+fi
+
+wp redis enable --allow-root || true
+
 chown -R www-data:www-data /var/www/html
 exec php-fpm8.2 -F
